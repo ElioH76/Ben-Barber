@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Identité de marque — Ben Barber
+   Brut · jeune · énergique. Noir profond + accent bleu ciel.
+   (le token est nommé "ember" pour des raisons historiques mais
+    porte la couleur d'accent de la marque — change les 2 valeurs
+    ci-dessous pour changer tout l'accent du site)
+------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0a0a0a;        /* fond principal */
+  --color-coal: #0f0e0d;       /* sections alternées (noir tiède) */
+  --color-surface: #161412;    /* cartes */
+  --color-line: #262320;       /* bordures */
+  --color-paper: #f4f2ed;      /* blanc cassé tiède */
+  --color-muted: #8f8a82;      /* texte secondaire */
+  --color-ember: #80c9f2;      /* accent — bleu ciel */
+  --color-ember-600: #5ab2ec;  /* accent foncé (hover) */
+
+  --font-display: var(--font-anton), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: #0a0a0a;
+  }
+
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-ink); }
+  ::-webkit-scrollbar-thumb { background: #2a2724; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-ember-600); }
+}
+
+@layer components {
+  /* Titres display façon poster */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold uppercase tracking-wider
+           transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
+  }
+  .btn-primary {
+    @apply bg-ember text-ink hover:bg-ember-600 hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply border border-white/25 text-paper hover:border-ember hover:text-ember;
+  }
+  .btn-light {
+    @apply bg-paper text-ink hover:-translate-y-0.5 hover:bg-white;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-ember;
+  }
+
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Apparition au scroll
+------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Bandeau défilant (marquee) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Indicateur de scroll */
+@keyframes scrollHint {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+.scroll-hint { animation: scrollHint 2s ease-in-out infinite; }
+
+/* Entrée du hero au chargement (apparition échelonnée) */
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: heroRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Grain */
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .marquee-track { animation: none !important; }
+  .scroll-hint { animation: none !important; }
+  .hero-rise { animation: none !important; }
+}
